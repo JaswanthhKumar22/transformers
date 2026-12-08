@@ -717,6 +717,7 @@ class GitModel(GitPreTrainedModel):
     def __init__(self, config: GitConfig):
         super().__init__(config)
         self.config = config
+        self.gradient_checkpointing = False
 
         self.embeddings = GitEmbeddings(config)
         self.image_encoder = GitVisionModel(config.vision_config)

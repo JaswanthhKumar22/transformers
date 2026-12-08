@@ -397,6 +397,18 @@ class GitModelTest(ModelTesterMixin, GenerationTesterMixin, PipelineTesterMixin,
         config_and_inputs = self.model_tester.prepare_config_and_inputs()
         self.model_tester.create_and_check_for_causal_lm(*config_and_inputs)
 
+    def test_checkpointed_causal_lm_training_disables_cache(self):
+        config, inputs = self.model_tester.prepare_config_and_inputs_for_common()
+        model = GitForCausalLM(config).to(torch_device).train()
+        model.activation_checkpointing_enable()
+
+        outputs = model(**inputs)
+        outputs.logits.sum().backward()
+        self.assertIsNone(outputs.cache)
+
+        with torch.no_grad():
+            self.assertIsNotNone(model(**inputs).cache)
+
     def test_batched_generate_captioning(self):
         config_and_inputs = self.model_tester.prepare_config_and_inputs()
         self.model_tester._test_batched_generate_captioning(*config_and_inputs)
